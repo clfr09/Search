@@ -164,6 +164,7 @@ final class Links: NSObject, NSApplicationDelegate {
         DispatchQueue.global(qos: .utility).async { ImportFile.sweepScratch() }
         Trim.start()
         MainActor.assumeIsolated {
+            if !Store.testing { VorssaintFullscreenHover.shared.start() }
             Shared.prefs.followFile()
             // The address field from any app, once asked for (Launcher.swift).
             Launcher.shared.start()

@@ -379,6 +379,10 @@ final class Preferences: ObservableObject {
     @Published var cardsInFullScreen: Bool {
         didSet { store.set(cardsInFullScreen, forKey: "layout.cardsFullScreen") }
     }
+
+    @Published var vorssaintFullscreenHover: Bool {
+        didSet { store.set(vorssaintFullscreenHover, forKey: "vorssaintFullscreenHover") }
+    }
     /// The page's address always in sight (see AddressLine.swift).
     @Published var addressLine: Bool {
         didSet { store.set(addressLine, forKey: "address.shown") }
@@ -1415,6 +1419,7 @@ final class Preferences: ObservableObject {
         squeezed = kept < Metrics.squeezeLine
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
         cardsInFullScreen = store.bool(forKey: "layout.cardsFullScreen")
+        vorssaintFullscreenHover = store.bool(forKey: "vorssaintFullscreenHover")
         addressLine = store.bool(forKey: "address.shown")
         let fades = store.bool(forKey: "scrollbars.fade")
         scrollbarsFade = fades
@@ -1729,6 +1734,7 @@ final class Preferences: ObservableObject {
             .flatMap { Preferences.sidePanelWidths.contains($0) ? $0 : nil }, or: 380)
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
         take(\.cardsInFullScreen, store.bool(forKey: "layout.cardsFullScreen"))
+        take(\.vorssaintFullscreenHover, store.bool(forKey: "vorssaintFullscreenHover"))
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.scrollbarsFade, store.bool(forKey: "scrollbars.fade"))
         take(\.addressWidth, "address.width", store.string(forKey: "address.width").flatMap(AddressWidth.init), or: .small)

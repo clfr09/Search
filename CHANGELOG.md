@@ -11,6 +11,10 @@ in [ROADMAP.md](ROADMAP.md).
 
 ## Unreleased
 
+### Added
+
+- Settings › Appearance › Window can keep the menu bar hidden while the pointer is over Vorssaint’s Dynamic Island in full screen. Moving away restores normal menu bar and Dock behavior. Off by default.
+
 ### Held back
 
 Not in this version, kept on main for a later one:
