@@ -865,6 +865,11 @@ final class Tab: ObservableObject, Identifiable {
         didSet { if name == nil, oldValue != nil { letGo = Date() } }
     }
 
+    /// A colour you gave it from its menu (TabColour), drawn as a dot on its
+    /// icon (PinColourDot). It goes where the name goes: into the pin's
+    /// PinDef, the session, a twin.
+    @Published var colour: TabColour?
+
     /// When you last looked at it. The summon lists pages by this, because
     /// what you were just reading is what you are most likely to want back.
     /// Written into the session, so a tab's time away counts across quits.

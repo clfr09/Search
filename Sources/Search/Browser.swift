@@ -2355,6 +2355,7 @@ final class Browser: NSObject, ObservableObject {
             newPin.everywhere = everywhere
             newPin.pinFolder = tab.pinFolder
             newPin.name = tab.name
+            newPin.colour = tab.colour
             newPin.pinTitle = tab.pinTitle
             newPin.go(to: home)
 
@@ -2366,6 +2367,7 @@ final class Browser: NSObject, ObservableObject {
             tab.pinID = nil
             tab.everywhere = false
             tab.name = nil
+            tab.colour = nil
             tab.pinTitle = nil
 
             tabs.remove(at: pinIndex)
@@ -2653,6 +2655,14 @@ final class Browser: NSObject, ObservableObject {
         } else {
             tab.go(to: offer.url)
         }
+    }
+
+    /// The tab menu's Colour (TabColourMenu): kept as a name is, written at
+    /// once, a pin's into pins.json with it (see writeSession, pinDefs).
+    func setColour(_ colour: TabColour?, of tab: Tab) {
+        guard tab.colour != colour else { return }
+        tab.colour = colour
+        writeSession(now: true)
     }
 
     /// Rename. The name the tab is wearing arrives selected, so typing
@@ -3728,7 +3738,8 @@ final class Browser: NSObject, ObservableObject {
                           home: (tab.home ?? tab.pending ?? tab.address)?.absoluteString ?? "",
                           title: tab.pinTitle ?? tab.title, name: tab.name, listed: tab.listed ? true : nil,
                           folder: tab.listed && !tab.everywhere ? tab.pinFolder : nil,
-                          pair: pinnedPair(of: tab)?.id, titled: tab.pinTitle == nil ? nil : true)
+                          pair: pinnedPair(of: tab)?.id, titled: tab.pinTitle == nil ? nil : true,
+                          colour: tab.colour)
         }
     }
 
@@ -3793,6 +3804,7 @@ final class Browser: NSObject, ObservableObject {
                 prepare(tab)
                 tab.restore(url: URL(string: def.home) ?? URL(string: "about:blank")!, title: def.title, name: def.name)
             }
+            if tab.colour != def.colour { tab.colour = def.colour }
             tab.pinID = def.id
             tab.everywhere = sharedIDs.contains(def.id)
             if tab.pin != def.letter { tab.pin = def.letter }
@@ -4410,7 +4422,8 @@ final class Browser: NSObject, ObservableObject {
                 // Only with Same tabs in every window on: off, the file is
                 // what it always was.
                 twinID: prefs.mirrorsTabs && twinnable(tab) ? tab.twinID : nil,
-                lifted: liftedIDs.contains(tab.id) ? tab.id : nil
+                lifted: liftedIDs.contains(tab.id) ? tab.id : nil,
+                colour: tab.colour
             ))
         }
         // The tab you were on isn't kept — a private one: the one kept just
@@ -6792,6 +6805,7 @@ final class Browser: NSObject, ObservableObject {
         fresh.home = tab.home
         fresh.everywhere = tab.everywhere
         fresh.name = tab.name
+        fresh.colour = tab.colour
         fresh.pinTitle = tab.pinTitle
         prepare(fresh)
         fresh.groupID = tab.groupID
@@ -7199,6 +7213,7 @@ final class Browser: NSObject, ObservableObject {
             prepare(tab)
             tab.restore(url: url, title: url == saved ? entry.title : url.host ?? "", name: entry.name,
                         state: url == saved ? entry.keepsake?.state : nil)
+            tab.colour = entry.colour
             // Never later than now: a clock set wrong once would keep the tab forever.
             if let touched = entry.touched { tab.touch(at: min(touched, Date())) }
             tab.letGo = entry.letGo.map { min($0, Date()) }

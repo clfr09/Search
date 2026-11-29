@@ -364,6 +364,8 @@ enum SyncItems {
                 if space != sharedSpace { def.folder = folder(of: id, live, local: known.first { $0.id == id }) }
                 // Its title the pin's own here, it stays so (see PinDef.titled).
                 def.titled = known.first { $0.id == id }?.titled
+                // Its colour stays this Mac's own, as SyncedPin has none.
+                def.colour = known.first { $0.id == id }?.colour
                 return def
             }
         }

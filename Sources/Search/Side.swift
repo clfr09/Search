@@ -2024,10 +2024,12 @@ private struct PinSquare: View, Equatable {
             } else if prefs.glyph == .icons, let icon = tab.icon {
                 Mark(icon: icon, letter: tab.pin ?? "", size: scale * 16 / 34, dim: tab.asleep,
                      contrast: prefs.highContrastText)
+                     .overlay(alignment: .bottomTrailing) { PinColourDot(tab: tab) }
             } else {
                 Text(tab.pin ?? "")
                     .font(.system(size: scale * 12 / 34, weight: .medium))
                     .foregroundStyle(pinLetter.opacity(tab.asleep ? 0.45 : 1))
+                    .overlay(alignment: .bottomTrailing) { PinColourDot(tab: tab) }
             }
         }
         .frame(width: scale * 16 / 34, height: scale * 16 / 34)
@@ -2213,6 +2215,7 @@ private struct SideRow: View, Equatable {
                             // A coding agent at work here: a dot on the
                             // icon's corner, the row as it was.
                             .overlay(alignment: .bottomTrailing) { AgentMark(tab: tab) }
+                            .overlay(alignment: .bottomLeading) { PinColourDot(tab: tab, leading: true) }
                             // A pinned row away from its page: the icon takes
                             // it back (PinIconHome).
                             .modifier(PinIconHome(browser: browser, tab: tab, enabled: interactive))
