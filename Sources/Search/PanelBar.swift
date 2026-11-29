@@ -80,6 +80,15 @@ struct PanelBar: View {
 
     static let width: CGFloat = 40
 
+    /// Where the bar starts down the far edge: below what the window draws
+    /// across it, the strip of tabs (its band; none with the tabs down the
+    /// side, folded away or a page filling the screen) and the bookmarks bar
+    /// when it is up. With the page as a card and no bookmarks bar, nothing
+    /// is drawn there and the bar runs from the top, as it always did.
+    static func top(strip: CGFloat, bookmarksBar: Bool) -> CGFloat {
+        strip + (bookmarksBar ? BookmarksBar.height : 0)
+    }
+
     var body: some View {
         VStack(spacing: 4) {
             Door(icon: "bookmark", on: shown(.bookmarks), help: "Bookmarks") { browser.togglePanel(.bookmarks) }

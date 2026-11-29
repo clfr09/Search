@@ -712,7 +712,11 @@ struct ContentView: View {
 
             // The panel bar down the far edge (PanelBar.swift).
             if barRoom > 0 {
+                // Under the strip and the bookmarks bar, which run across
+                // the far edge above it: from the window's top, its first
+                // doors were drawn up in the strip and under the bookmarks bar.
                 PanelBar(browser: browser, prefs: browser.prefs)
+                    .padding(.top, PanelBar.top(strip: band, bookmarksBar: barShown))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .transition(.move(edge: .trailing))
             }
