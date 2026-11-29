@@ -40,6 +40,7 @@ struct TwinDef: Equatable {
     var title: String
     var name: String?
     var group: UUID?
+    var colour: TabColour? = nil
 }
 
 @MainActor
@@ -189,6 +190,7 @@ enum Twins {
                         entry.title = def.title
                     }
                     entry.name = def.name
+                    entry.colour = def.colour
                     entry.groupID = def.group
                 } else if let group = entry.groupID {
                     local.insert(group)
@@ -198,7 +200,7 @@ enum Twins {
             case .made(let at):
                 let def = defs[at]
                 tabs.append(Session.Entry(url: def.url, title: def.title, pin: nil, name: def.name,
-                                          home: nil, groupID: def.group, twinID: def.id))
+                                          home: nil, groupID: def.group, twinID: def.id, colour: def.colour))
             }
         }
         // The tab in front, or the nearest that stays after it, or before.
@@ -241,7 +243,8 @@ extension Browser {
             guard twinnable(tab), let url = tab.pending ?? tab.address ?? tab.page?.url else { return nil }
             let id = tab.twinID ?? UUID()
             tab.twinID = id
-            return TwinDef(id: id, url: url.absoluteString, title: tab.title, name: tab.name, group: tab.groupID)
+            return TwinDef(id: id, url: url.absoluteString, title: tab.title, name: tab.name, group: tab.groupID,
+                           colour: tab.colour)
         }
     }
 
@@ -381,6 +384,7 @@ extension Browser {
         let tab = Tab(configuration: Web.configuration(space: space))
         prepare(tab)
         tab.restore(url: URL(string: def.url) ?? URL(string: "about:blank")!, title: def.title, name: def.name)
+        tab.colour = def.colour
         tab.twinID = def.id
         tab.groupID = def.group
         return tab
@@ -394,6 +398,10 @@ extension Browser {
         var changed = false
         if tab.name != def.name {
             tab.name = def.name
+            changed = true
+        }
+        if tab.colour != def.colour {
+            tab.colour = def.colour
             changed = true
         }
         if tab.groupID != def.group {

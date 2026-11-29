@@ -1056,12 +1056,14 @@ private struct TabPill: View, Equatable {
                     } else if prefs.glyph == .icons, let icon = tab.icon {
                         Mark(icon: icon, letter: tab.pin ?? "", size: 16, dim: tab.asleep,
                              contrast: prefs.highContrastText)
+                             .overlay(alignment: .bottomTrailing) { PinColourDot(tab: tab) }
                     } else {
                         Text(tab.pin ?? "")
                             .font(.system(size: 12, weight: .medium))
                             // A pin holding no page is still there and still
                             // yours; it just isn't costing anything.
                             .foregroundStyle(colour.opacity(tab.asleep ? 0.45 : 1))
+                            .overlay(alignment: .bottomTrailing) { PinColourDot(tab: tab) }
                     }
                 }
                 .frame(width: 16, height: 16)
@@ -1150,6 +1152,7 @@ private struct TabPill: View, Equatable {
                     Mark(icon: prefs.glyph == .icons ? tab.icon : nil, letter: tab.monogram, size: 15, dim: tab.asleep,
                          contrast: prefs.highContrastText)
                         .overlay(alignment: .bottomTrailing) { AgentMark(tab: tab) }
+                        .overlay(alignment: .bottomLeading) { PinColourDot(tab: tab, leading: true) }
                 }
             }
             .frame(width: 16, height: 16)
@@ -1177,6 +1180,7 @@ private struct TabPill: View, Equatable {
                     Mark(icon: prefs.glyph == .icons ? tab.icon : nil, letter: tab.monogram, size: Metrics.tabMark, dim: dim,
                          contrast: prefs.highContrastText)
                         .overlay(alignment: .bottomTrailing) { AgentMark(tab: tab) }
+                        .overlay(alignment: .bottomLeading) { PinColourDot(tab: tab, leading: true) }
                 }
                 if tab.bench, !tab.agent {
                     // A script's tab, not yours.
@@ -2123,6 +2127,8 @@ struct TabMenu: View {
         }
         Divider()
         Button("Rename") { browser.beginTabRename(tab) }
+        // A dot on its icon, to tell it from a tab of the same site.
+        TabColourMenu(browser: browser, tab: tab)
         Button("Duplicate") {
             browser.select(tab)
             browser.duplicate()

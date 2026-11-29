@@ -42,7 +42,10 @@ enum Session {
         /// entry and no other: two tabs can have the same address.
         var lifted: UUID? = nil
 
-        enum CodingKeys: String, CodingKey { case url, title, pin, name, home, groupID, pinID, touched, letGo, listed, muted, twinID, lifted }
+        /// The colour you gave the tab (Tab.colour). Nil, and not written, when none.
+        var colour: TabColour? = nil
+
+        enum CodingKeys: String, CodingKey { case url, title, pin, name, home, groupID, pinID, touched, letGo, listed, muted, twinID, lifted, colour }
     }
 
     struct Shape: Codable {

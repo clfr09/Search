@@ -38,6 +38,8 @@ struct PinDef: Codable, Equatable {
     /// was until idea 937. Nil for a pin written before, whose title is
     /// taken once more from its pinned page, then kept.
     var titled: Bool? = nil
+    /// The colour given to the pin (Tab.colour). Written only when it has one.
+    var colour: TabColour? = nil
 }
 
 @MainActor
@@ -82,7 +84,7 @@ enum Pins {
             let defs = Session.read(space: space.id).tabs.compactMap { entry -> PinDef? in
                 guard let letter = entry.pin else { return nil }
                 return PinDef(id: entry.pinID ?? UUID(), letter: letter, home: entry.home ?? entry.url,
-                              title: entry.title, name: entry.name)
+                              title: entry.title, name: entry.name, colour: entry.colour)
             }
             if !defs.isEmpty { bySpace[space.id] = defs }
         }

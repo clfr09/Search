@@ -129,6 +129,7 @@ struct IconTile: View {
                 // or icons; icons only has always shown icons.
                 Mark(icon: prefs.narrowStrip && prefs.glyph == .letters ? nil : tab.icon, letter: tab.monogram, size: 16, dim: tab.asleep)
                     .opacity(live || hovering ? 1 : 0.85)
+                    .overlay(alignment: .bottomTrailing) { PinColourDot(tab: tab) }
             }
         }
         .frame(width: Metrics.iconTile, height: Metrics.iconTile)
