@@ -53,6 +53,32 @@ final class TabCloseTests: XCTestCase {
         return (a, b, c)
     }
 
+    func testReopenRestoresTabColour() {
+        let (_, b, _) = viewedBAC()
+        browser.setColour(.blue, of: b)
+        browser.close(b)
+        browser.reopen()
+        XCTAssertEqual(browser.active?.colour, .blue)
+    }
+
+    func testReopenRestoresEachColourAfterBulkClose() {
+        let (a, b, c) = viewedBAC()
+        browser.setColour(.orange, of: b)
+        browser.setColour(.purple, of: c)
+        browser.closeTabsBelow(a)
+        browser.reopen()
+        XCTAssertEqual(browser.tabs.map(\.colour), [nil, .orange, .purple])
+    }
+
+    func testReopenRestoresInternalPageColour() {
+        _ = viewedBAC()
+        let history = browser.show(InternalPage(.history))
+        browser.setColour(.green, of: history)
+        browser.close(history)
+        browser.reopen()
+        XCTAssertEqual(browser.active?.colour, .green)
+    }
+
     func testOffClosingCurrentSelectsNeighbour() {
         browser.prefs.closeGoesBack = false
         let (_, b, c) = viewedBAC()

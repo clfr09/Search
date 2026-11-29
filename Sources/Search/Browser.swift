@@ -2901,6 +2901,7 @@ final class Browser: NSObject, ObservableObject {
         var kind: CloseKind = .clear
         /// The tab you were on, which comes back in front.
         var front = false
+        var colour: TabColour? = nil
         /// Silenced by hand when it closed, so it comes back the same way.
         var muted = false
         /// The page's own history when it closed (Tab.keepsake): ⇧⌘T puts
@@ -5717,6 +5718,7 @@ final class Browser: NSObject, ObservableObject {
             let group = regroup(ghost)
             tab.groupID = group.id
             regrouped = regrouped || group.back
+            tab.colour = ghost.colour
             tab.muted = ghost.muted
             tab.restore(url: ghost.url, title: ghost.title, state: ghost.keepsake?.state)
             tabs.insert(tab, at: safeInsertionIndex(ghost.index))
@@ -5760,13 +5762,16 @@ final class Browser: NSObject, ObservableObject {
         // One of Search's own pages: through show(_:), as ⌘, or ⌘Y opens it,
         // which keeps it one tab of its kind and readies what it lists.
         if let own = InternalPage(url: ghost.url) {
-            show(own)
+            let existing = pageTab(own.kind)
+            let tab = show(own)
+            if existing == nil { setColour(ghost.colour, of: tab) }
             return
         }
         let tab = Tab(configuration: Web.configuration(space: spaceID))
         prepare(tab)
         let group = regroup(ghost)
         tab.groupID = group.id
+        tab.colour = ghost.colour
         tab.muted = ghost.muted
         leaving()
         tabs.insert(tab, at: safeInsertionIndex(ghost.index))
@@ -5817,7 +5822,7 @@ final class Browser: NSObject, ObservableObject {
         guard !tab.shy, let url = tab.address ?? tab.page?.url else { return }
         ghosts.append(Ghost(url: url, title: tab.title, index: index, groupID: tab.groupID,
                             partner: partner, onLeft: onLeft, was: tab.id, batch: batching?.id,
-                            kind: batching?.kind ?? .clear, muted: tab.muted,
+                            kind: batching?.kind ?? .clear, colour: tab.colour, muted: tab.muted,
                             keepsake: tab.keepsake.map(Keepsake.init)))
         // ⌘Z's to undo, while it stays the last thing done. The row is read
         // once the close is through: a tab in front still to be chosen, a

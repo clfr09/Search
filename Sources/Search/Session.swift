@@ -151,10 +151,8 @@ enum Session {
 // key it isn't asked for. In extensions, so the memberwise initialisers stay.
 
 extension Session.Entry {
-    private enum Keys: String, CodingKey { case url, title, pin, name, home, groupID, pinID, touched, letGo, listed, muted, twinID, lifted }
-
     init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: Keys.self)
+        let c = try decoder.container(keyedBy: CodingKeys.self)
         url = try c.decode(String.self, forKey: .url)
         title = try c.decode(String.self, forKey: .title)
         pin = try c.decodeIfPresent(String.self, forKey: .pin)
@@ -168,6 +166,7 @@ extension Session.Entry {
         muted = (try? c.decodeIfPresent(Bool.self, forKey: .muted)) ?? false
         twinID = try? c.decodeIfPresent(UUID.self, forKey: .twinID)
         lifted = try? c.decodeIfPresent(UUID.self, forKey: .lifted)
+        colour = try? c.decodeIfPresent(TabColour.self, forKey: .colour)
     }
 }
 
