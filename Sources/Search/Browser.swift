@@ -3402,6 +3402,22 @@ final class Browser: NSObject, ObservableObject {
         } else {
             for tab in tabs where visibleTabIDs.contains(tab.id) { _ = tab.wake() }
         }
+        wakeRestoredIfAwake()
+    }
+
+    /// With tab sleep turned off (Settings › Tabs), the rest of the row's
+    /// restored tabs load too, not only the one in front: each a moment
+    /// after the last, once the window is up, so the first frame and the
+    /// front page keep the CPU to themselves.
+    private func wakeRestoredIfAwake() {
+        guard !prefs.sleepsTabs else { return }
+        var rest = tabs.filter { $0.asleep && !visibleTabIDs.contains($0.id) }[...]
+        func next() {
+            guard let tab = rest.popFirst() else { return }
+            if tab.asleep { _ = tab.wake() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { next() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { next() }
     }
 
     /// An empty tab at the end of the row, in front: a row with nothing in
